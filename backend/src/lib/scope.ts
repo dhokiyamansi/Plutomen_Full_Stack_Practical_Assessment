@@ -1,6 +1,7 @@
 import type { UserView } from '@checklist/shared'
 import { z } from 'zod'
-import { HttpError } from './http.js'
+import { fieldError, HttpError } from './http.js'
+import { prisma } from './prisma.js'
 
 const companyIdQuery = z.object({ companyId: z.uuid().optional() })
 
@@ -22,12 +23,17 @@ export function companyScope(user: UserView, requestedCompanyId?: string): strin
 export const companyScopeFromQuery = (user: UserView, query: unknown) =>
   companyScope(user, user.role === 'SUPER_ADMIN' ? companyIdQuery.parse(query).companyId : undefined)
 
-/** For creating records, which must belong to exactly one company. */
-export function requireCompanyScope(user: UserView, requestedCompanyId?: string): string {
+/** For creating records, which must belong to exactly one existing company. */
+export async function companyForNewRecord(
+  user: UserView,
+  requestedCompanyId?: string,
+): Promise<string> {
   const companyId = companyScope(user, requestedCompanyId)
-  if (!companyId) {
-    const message = 'Choose a company.'
-    throw new HttpError(400, message, [{ field: 'companyId', message }])
-  }
+  if (!companyId) throw fieldError(400, 'companyId', 'Choose a company.')
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { id: true },
+  })
+  if (!company) throw fieldError(400, 'companyId', 'This company does not exist.')
   return companyId
 }

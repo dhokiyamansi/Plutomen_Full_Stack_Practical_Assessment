@@ -53,6 +53,8 @@ export function as({ token }: { token: string }) {
   return {
     get: (url: string) => request(app).get(url).set(auth),
     post: (url: string, body: object) => request(app).post(url).set(auth).send(body),
+    put: (url: string, body: object) => request(app).put(url).set(auth).send(body),
+    delete: (url: string) => request(app).delete(url).set(auth),
     patch: (url: string, body: object) => request(app).patch(url).set(auth).send(body),
   }
 }

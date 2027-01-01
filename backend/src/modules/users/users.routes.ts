@@ -1,7 +1,6 @@
 import { createUserSchema, updateUserSchema } from '@checklist/shared'
 import { Router } from 'express'
-import { z } from 'zod'
-import { HttpError, sendSuccess } from '../../lib/http.js'
+import { parseId, sendSuccess } from '../../lib/http.js'
 import { companyScopeFromQuery } from '../../lib/scope.js'
 import { currentUser, requireLogin, requireRole } from '../../middleware/auth.js'
 import { createUser, listUsers, updateUser, userListQuery } from './users.service.js'
@@ -21,8 +20,7 @@ userRoutes.post('/', async (req, res) => {
 })
 
 userRoutes.patch('/:id', async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id)
-  if (!id.success) throw new HttpError(404, 'User not found.')
-  const user = await updateUser(currentUser(req), id.data, updateUserSchema.parse(req.body))
+  const id = parseId(req.params.id, 'User not found.')
+  const user = await updateUser(currentUser(req), id, updateUserSchema.parse(req.body))
   sendSuccess(res, user, { message: 'User updated.' })
 })

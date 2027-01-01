@@ -1,7 +1,7 @@
 import { listQuerySchema, type CompanyView, type RegisterCompanyInput } from '@checklist/shared'
 import type { z } from 'zod'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { HttpError } from '../../lib/http.js'
+import { fieldError } from '../../lib/http.js'
 import { hashPassword } from '../../lib/passwords.js'
 import { prisma } from '../../lib/prisma.js'
 import { assertEmailIsFree } from '../users/users.service.js'
@@ -70,10 +70,7 @@ export async function registerCompany({ name, admin }: RegisterCompanyInput): Pr
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true },
   })
-  if (existing) {
-    const message = 'This company is already registered.'
-    throw new HttpError(409, message, [{ field: 'name', message }])
-  }
+  if (existing) throw fieldError(409, 'name', 'This company is already registered.')
   await assertEmailIsFree(admin.email, 'admin.email')
 
   // A nested create is one transaction: the company never exists without its Admin.

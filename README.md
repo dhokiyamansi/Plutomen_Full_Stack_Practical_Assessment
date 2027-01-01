@@ -41,6 +41,8 @@ After `npx shadcn add`, run `npm install` in the root folder, because shadcn's i
 |---|---|---|---|
 | Register and list companies | Yes | No | No |
 | Manage users | Any company | Own company | No |
+| Create, edit and delete templates | Any company | Own company | No |
+| View templates | Any company | Own company | Own company |
 
 The API decides the company for every request (`backend/src/lib/scope.ts`). An Admin or User always gets their own company, whatever they send. Records in another company return 404.
 
@@ -55,8 +57,38 @@ Send the token from login as `Authorization: Bearer <token>`. It lasts 8 hours.
 | GET, POST | `/api/companies` | Super Admin | List, register with first Admin |
 | GET, POST | `/api/users` | Super Admin, Admin | List, add |
 | PATCH | `/api/users/:id` | Super Admin, Admin | Edit, activate or deactivate |
+| GET | `/api/templates` | Signed in | List, newest first |
+| GET | `/api/templates/:id` | Signed in | View with its questions |
+| POST | `/api/templates` | Super Admin, Admin | Create |
+| PUT | `/api/templates/:id` | Super Admin, Admin | Replace the name, description and questions |
+| DELETE | `/api/templates/:id` | Super Admin, Admin | Hide it; past executions keep working |
 
-Lists accept `page`, `pageSize`, `search`, `sortBy` and `sortOrder`. A Super Admin can add `companyId` to the user list.
+Lists accept `page`, `pageSize`, `search`, `sortBy` and `sortOrder`. A Super Admin can add `companyId` to the user and template lists, and must send it when creating a user or template.
+
+### Template questions
+
+```json
+{
+  "name": "Air compressor inspection",
+  "description": "Weekly check",
+  "items": [
+    { "label": "Machine ID", "type": "TEXT", "required": true, "config": { "maxLength": 20 } },
+    { "label": "Condition", "type": "SINGLE_SELECT", "required": true, "config": { "options": ["Good", "Bad"] } }
+  ]
+}
+```
+
+Questions are asked in the order they are listed. When updating, send a question's `id` to keep it; questions left out are removed.
+
+| Type | `config` |
+|---|---|
+| `TEXT` | `minLength`, `maxLength` (both optional) |
+| `NUMBER` | `min`, `max` (both optional) |
+| `BOOLEAN` | `{}` |
+| `SINGLE_SELECT`, `MULTI_SELECT` | `options`: at least two |
+| `DATE` | `min`, `max` as `YYYY-MM-DD` (both optional) |
+| `IMAGE` | `allowedTypes`: `JPG`, `PNG`; `maxSizeMb` |
+| `FILE` | `allowedTypes`: `PDF`, `DOCX`, `XLSX`, `CSV`, `TXT`; `maxSizeMb` |
 
 ## Database commands
 

@@ -6,10 +6,10 @@ import {
 } from '@checklist/shared'
 import type { z } from 'zod'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { HttpError } from '../../lib/http.js'
+import { fieldError, HttpError } from '../../lib/http.js'
 import { hashPassword } from '../../lib/passwords.js'
 import { prisma } from '../../lib/prisma.js'
-import { companyScope, requireCompanyScope } from '../../lib/scope.js'
+import { companyForNewRecord, companyScope } from '../../lib/scope.js'
 import { userViewSelect } from './users.view.js'
 
 export const userListQuery = listQuerySchema(['name', 'email', 'role', 'isActive', 'createdAt'], {
@@ -48,18 +48,13 @@ export async function listUsers(
 /** `field` is where the form shows the message. */
 export async function assertEmailIsFree(email: string, field = 'email') {
   if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
-    const message = 'This email is already in use.'
-    throw new HttpError(409, message, [{ field, message }])
+    throw fieldError(409, field, 'This email is already in use.')
   }
 }
 
 export async function createUser(actor: UserView, input: CreateUserInput): Promise<UserView> {
   const { password, companyId: requestedCompanyId, ...fields } = input
-  const companyId = requireCompanyScope(actor, requestedCompanyId)
-  if (!(await prisma.company.findUnique({ where: { id: companyId }, select: { id: true } }))) {
-    const message = 'This company does not exist.'
-    throw new HttpError(400, message, [{ field: 'companyId', message }])
-  }
+  const companyId = await companyForNewRecord(actor, requestedCompanyId)
   await assertEmailIsFree(fields.email)
   return prisma.user.create({
     data: { ...fields, companyId, passwordHash: await hashPassword(password) },
