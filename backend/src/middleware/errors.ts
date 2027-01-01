@@ -1,0 +1,32 @@
+import type { ErrorRequestHandler, RequestHandler } from 'express'
+import { ZodError } from 'zod'
+import { HttpError } from '../lib/http.js'
+
+export const notFound: RequestHandler = (req) => {
+  throw new HttpError(404, `No route for ${req.method} ${req.path}`)
+}
+
+function toHttpError(error: unknown): HttpError {
+  if (error instanceof HttpError) return error
+  if (error instanceof ZodError) {
+    return new HttpError(
+      400,
+      'Check the marked fields.',
+      error.issues.map(({ path, message }) => ({ field: path.join('.'), message })),
+    )
+  }
+  // Errors from Express itself, such as malformed JSON or an oversized body.
+  if (error instanceof Error && 'status' in error && 'expose' in error && error.expose === true) {
+    return new HttpError(Number(error.status), error.message)
+  }
+  // Anything else is a bug: log it, and never show the details to the client.
+  console.error(error)
+  return new HttpError(500, 'Something went wrong. Try again.')
+}
+
+// Express recognises an error handler by its four parameters.
+export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) return next(error)
+  const { status, message, errors } = toHttpError(error)
+  res.status(status).json({ success: false, message, errors })
+}

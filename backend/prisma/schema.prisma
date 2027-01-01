@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+enum QuestionType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  SINGLE_SELECT
+  MULTI_SELECT
+  DATE
+  IMAGE
+  FILE
+}
+
+enum ExecutionStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model Company {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  users      User[]
+  templates  Template[]
+  executions Execution[]
+}
+
+/// companyId is empty only for a Super Admin (enforced by a CHECK in the migration).
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  companyId    String?  @db.Uuid
+  name         String
+  /// Always lower case (enforced by a CHECK in the migration).
+  email        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  company    Company?    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  templates  Template[]
+  executions Execution[]
+
+  @@index([companyId])
+}
+
+model Template {
+  id          String    @id @default(uuid()) @db.Uuid
+  companyId   String    @db.Uuid
+  name        String
+  description String    @default("")
+  createdById String    @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  /// Set when deleted: hidden from lists, but history keeps working.
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  company    Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdBy  User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items      TemplateItem[]
+  executions Execution[]
+
+  /// Target of Execution's composite foreign key.
+  @@unique([id, companyId])
+  @@index([companyId, createdAt])
+  @@index([createdById])
+}
+
+model TemplateItem {
+  id         String       @id @default(uuid()) @db.Uuid
+  templateId String       @db.Uuid
+  label      String
+  type       QuestionType
+  required   Boolean      @default(false)
+  order      Int
+  /// Rules for the type, e.g. { "min": 0, "max": 120 } or { "options": [...] }.
+  config     Json         @default("{}")
+
+  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, order])
+}
+
+model Execution {
+  id            String          @id @default(uuid()) @db.Uuid
+  companyId     String          @db.Uuid
+  templateId    String          @db.Uuid
+  executedById  String          @db.Uuid
+  status        ExecutionStatus @default(DRAFT)
+  /// Name and questions are copied from the template when the execution starts,
+  /// so later template edits never change it.
+  templateName  String
+  questions     Json
+  startedAt     DateTime        @default(now()) @db.Timestamptz(3)
+  submittedAt   DateTime?       @db.Timestamptz(3)
+  /// startedAt for a draft, submittedAt once submitted. Reports filter and sort on it.
+  executionDate DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  /// Composite key: the database rejects an execution of another company's template.
+  template    Template     @relation(fields: [templateId, companyId], references: [id, companyId], onDelete: Restrict)
+  executedBy  User         @relation(fields: [executedById], references: [id], onDelete: Restrict)
+  answers     Answer[]
+  attachments Attachment[]
+
+  @@index([companyId, executionDate])
+  @@index([templateId])
+  @@index([executedById])
+}
+
+/// Image and File questions are answered by an Attachment instead.
+model Answer {
+  id          String @id @default(uuid()) @db.Uuid
+  executionId String @db.Uuid
+  /// Id of a question inside Execution.questions. Not a foreign key, because the
+  /// template item it was copied from may since have been removed.
+  questionId  String @db.Uuid
+  value       Json
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@unique([executionId, questionId])
+}
+
+model Attachment {
+  id           String   @id @default(uuid()) @db.Uuid
+  executionId  String   @db.Uuid
+  /// See Answer.questionId.
+  questionId   String   @db.Uuid
+  originalName String
+  /// File name inside the private uploads folder.
+  storedName   String   @unique
+  mimeType     String
+  /// Bytes
+  size         Int
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@unique([executionId, questionId])
+}

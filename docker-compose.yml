@@ -1,0 +1,24 @@
+# Local development database. The backend and frontend run through npm.
+name: checklist-management
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: checklist
+      POSTGRES_PASSWORD: checklist
+      POSTGRES_DB: checklist
+    ports:
+      # Reachable from this machine only; 5433 avoids a local PostgreSQL on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checklist -d checklist"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

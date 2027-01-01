@@ -37,3 +37,7 @@ dist-ssr
 # Build and test output
 *.tsbuildinfo
 coverage
+
+# Backend: generated Prisma client and private uploads
+backend/src/generated/
+backend/uploads/

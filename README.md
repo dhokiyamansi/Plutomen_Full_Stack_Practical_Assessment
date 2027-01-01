@@ -1,75 +1,57 @@
-# React + TypeScript + Vite
+# Checklist Management
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Companies create their own inspection checklists, fill them in and get reports. The full plan is in [PLAN.md](PLAN.md).
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Needs Node 24 and Docker.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp backend/.env.example backend/.env
+npm run db:setup   # starts PostgreSQL, creates the tables, adds demo data
+npm run dev        # starts the API and the frontend
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open http://localhost:5173. The API runs on http://localhost:4000, and Vite forwards `/api` to it.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+PostgreSQL 16 runs in Docker on `localhost:5433` (user, password and database are all `checklist`).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Layout
 
-```
+| Folder | Contents |
+|---|---|
+| `frontend/` | React app |
+| `backend/` | Express API, database schema, migrations and demo data |
+| `shared/` | Question types, their rules and the answer validator, used by both sides |
+| `design/` | Clickable prototype |
+
+These are npm workspaces, so run `npm install` once in the root folder. To add a package to one of them: `npm install <package> -w backend`.
+
+## Code checks
+
+Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` from the root folder.
+
+## Database commands
+
+| Command | What it does |
+|---|---|
+| `npm run db:up` / `npm run db:down` | Start / stop PostgreSQL; data is kept |
+| `npm run db:setup` | Start, migrate and seed; safe to run again |
+| `npm run db:seed` | Add demo data, only if the database is empty |
+| `npm run db:migrate -w backend` | Create and apply a migration after a schema change |
+| `npm run db:reset -w backend` | **Deletes all data**, then migrates and seeds again |
+| `npm run db:studio -w backend` | Browse the data |
+
+The schema is in `backend/prisma/schema.prisma` and the demo data in `backend/prisma/seed/data.ts`.
+
+## Demo accounts
+
+Every password is `Demo@1234`.
+
+| Company | Admin | Users |
+|---|---|---|
+| None (Super Admin) | asha@example.com | |
+| Vayu Equipment Services | rohan@vayu.example.com | kavya@vayu.example.com, imran@vayu.example.com |
+| Nirmal Foods | priya@nirmal.example.com | arjun@nirmal.example.com, neha@nirmal.example.com |
+| Setu Infra Projects | vikram@setu.example.com | meera@setu.example.com, dev@setu.example.com |
