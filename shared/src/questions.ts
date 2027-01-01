@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DOCUMENT_FILE_TYPES, IMAGE_FILE_TYPES, MAX_UPLOAD_MB } from './files.js'
 
+const wholeNumber = z.int('Enter a whole number.')
 const isoDate = z.iso.date('Enter a valid date.')
 
 /** True unless both limits are set and the wrong way round. */
@@ -16,15 +17,18 @@ const options = z
 const upload = <const T extends readonly [string, ...string[]]>(types: T) =>
   z.strictObject({
     allowedTypes: z.array(z.enum(types)).min(1, 'Choose at least one file type.'),
-    maxSizeMb: z.number().positive().max(MAX_UPLOAD_MB),
+    maxSizeMb: z
+      .number('Enter a size in MB.')
+      .positive('Enter a size above 0.')
+      .max(MAX_UPLOAD_MB, `Use ${MAX_UPLOAD_MB} MB or less.`),
   })
 
 /** The rules a template may set, one entry per question type. */
 export const configSchemas = {
   TEXT: z
     .strictObject({
-      minLength: z.int().min(0).optional(),
-      maxLength: z.int().min(1).optional(),
+      minLength: wholeNumber.min(0, 'Use 0 or more.').optional(),
+      maxLength: wholeNumber.min(1, 'Use 1 or more.').optional(),
     })
     .refine((c) => inOrder(c.minLength, c.maxLength), 'The minimum is larger than the maximum.'),
   NUMBER: z
