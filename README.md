@@ -4,16 +4,29 @@ Companies create their own inspection checklists, fill them in and get reports.
 
 ## Setup
 
-Needs Node 24 and Docker.
+Needs Node 24 and Docker. The API and the frontend each run in their own terminal.
+
+Terminal 1, the API:
 
 ```bash
+cd backend
 npm install
-cp backend/.env.example backend/.env
+cp .env.example .env
 npm run db:setup   # starts PostgreSQL, creates the tables, adds demo data
-npm run dev        # starts the API and the frontend
+npm run dev
+```
+
+Terminal 2, the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 Open http://localhost:5173. The API runs on http://localhost:4000, and Vite forwards `/api` to it.
+
+After the first time, only `npm run dev` is needed in each folder, and `npm run db:up` in `backend` if PostgreSQL is not running.
 
 PostgreSQL 16 runs in Docker on `localhost:5433` (user, password and database are all `checklist`).
 
@@ -22,18 +35,19 @@ PostgreSQL 16 runs in Docker on `localhost:5433` (user, password and database ar
 | Folder | Contents |
 |---|---|
 | `frontend/` | React app |
-| `backend/` | Express API, database schema, migrations and demo data |
+| `backend/` | Express API, database schema, migrations, demo data and the PostgreSQL container |
 | `shared/` | Question types, their rules and the answer validator, used by both sides |
 
-These are npm workspaces, so run `npm install` once in the root folder. To add a package to one of them: `npm install <package> -w backend`.
+`backend` and `frontend` are separate npm projects, so run npm commands inside the one you are working on. Both link to `shared`, and installing either one also installs what `shared` needs. A change in `shared` reaches both without reinstalling.
 
 ## Code checks
 
-Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` from the root folder.
+| Folder | Commands |
+|---|---|
+| `backend` (also covers `shared`) | `npm run lint`, `npm run typecheck`, `npm test` |
+| `frontend` | `npm run lint`, `npm run typecheck`, `npm run build` |
 
-The backend tests need PostgreSQL running. They create and use their own `checklist_test` database, so your data is never touched.
-
-After `npx shadcn add`, run `npm install` in the root folder, because shadcn's installer can remove the other workspaces' packages.
+The tests need PostgreSQL running. They create and use their own `checklist_test` database, so your data is never touched.
 
 ## Roles
 
@@ -122,14 +136,16 @@ The PDF accepts `timeZone`, such as `Asia/Kolkata`, for its dates. Its font cove
 
 ## Database commands
 
+Run these in `backend`.
+
 | Command | What it does |
 |---|---|
 | `npm run db:up` / `npm run db:down` | Start / stop PostgreSQL; data is kept |
 | `npm run db:setup` | Start, migrate and seed; safe to run again |
 | `npm run db:seed` | Add demo data, only if the database is empty |
-| `npm run db:migrate -w backend` | Create and apply a migration after a schema change |
-| `npm run db:reset -w backend` | **Deletes all data**, then migrates and seeds again |
-| `npm run db:studio -w backend` | Browse the data |
+| `npm run db:migrate` | Create and apply a migration after a schema change |
+| `npm run db:reset` | **Deletes all data**, then migrates and seeds again |
+| `npm run db:studio` | Browse the data |
 
 The schema is in `backend/prisma/schema.prisma` and the demo data in `backend/prisma/seed/data.ts`.
 

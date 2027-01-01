@@ -1,6 +1,11 @@
+import {
+  questionSchema,
+  validateAnswer,
+  validateAnswers,
+  type Question,
+  type QuestionType,
+} from '@checklist/shared'
 import { describe, expect, it } from 'vitest'
-import { validateAnswer, validateAnswers } from './answers.js'
-import { questionSchema, type Question, type QuestionType } from './questions.js'
 
 const ID = '7f1f6a0e-3a53-4c55-9a40-0d3f2f2f0a01'
 

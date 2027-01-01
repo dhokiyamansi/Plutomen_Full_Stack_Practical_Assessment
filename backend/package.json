@@ -4,10 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "postinstall": "cd ../shared && npm install",
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "lint": "cd .. && eslint -c backend/eslint.config.js backend shared",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "db:setup": "npm run db:up && npm run db:generate && npm run db:deploy && npm run db:seed",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -16,7 +21,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@checklist/shared": "*",
+    "@checklist/shared": "file:../shared",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
@@ -31,15 +36,19 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "@types/pdfmake": "^0.3.6",
     "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   }
 }

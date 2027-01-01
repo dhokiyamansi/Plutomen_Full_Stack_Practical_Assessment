@@ -44,18 +44,17 @@ Only PostgreSQL runs in Docker. Backend and frontend run through npm, which keep
 ## 3. Code layout
 
 ```
-docker-compose.yml   PostgreSQL
 shared/              question types, rule schemas, answer validator (used by both sides)
-backend/             prisma/ (schema, migrations, seed)
+backend/             docker-compose.yml (PostgreSQL)
+                     prisma/ (schema, migrations, seed)
                      src/modules/<name>/ (routes, controller, service)
                      src/middleware/ (login, roles, errors)
 frontend/            src/modules/<name>/ (screens)
                      src/components/ (ui/ for shadcn, plus our own)
                      src/services/ (API calls)
-design/              prototype
 ```
 
-npm workspaces connect `shared`, `backend` and `frontend`.
+`backend` and `frontend` are separate npm projects, each started in its own terminal. Both link to `shared`.
 
 ## 4. Roles
 
