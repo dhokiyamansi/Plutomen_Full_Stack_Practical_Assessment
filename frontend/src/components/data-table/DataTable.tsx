@@ -19,7 +19,8 @@ interface Props<Row extends RowData> {
     refetch: () => unknown
   }
   list: ListState
-  searchLabel: string
+  /** Leave out for a list without a search box. */
+  searchLabel?: string
   emptyMessage: string
 }
 
@@ -51,14 +52,16 @@ export function DataTable<Row extends RowData>({
 
   return (
     <div className="grid gap-4">
-      <Input
-        type="search"
-        aria-label={searchLabel}
-        placeholder={searchLabel}
-        className="max-w-sm"
-        value={list.searchText}
-        onChange={(event) => list.setSearchText(event.target.value)}
-      />
+      {searchLabel && (
+        <Input
+          type="search"
+          aria-label={searchLabel}
+          placeholder={searchLabel}
+          className="max-w-sm"
+          value={list.searchText}
+          onChange={(event) => list.setSearchText(event.target.value)}
+        />
+      )}
 
       {query.isError ? (
         <div role="alert" className="grid justify-items-center gap-3 rounded-lg bg-muted p-9">

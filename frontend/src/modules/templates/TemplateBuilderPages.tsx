@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { readApiError } from '@/services/api'
+import { useParams } from 'react-router'
+import { QueryState } from '@/components/QueryState'
 import { getTemplate } from '@/services/templates'
 import { TemplateBuilder } from './TemplateBuilder'
 
@@ -17,23 +16,9 @@ export function EditTemplatePage() {
     refetchOnWindowFocus: false,
   })
 
-  if (query.isError) {
-    return (
-      <div role="alert" className="grid justify-items-center gap-3 rounded-lg bg-muted p-9">
-        <p>{readApiError(query.error).message}</p>
-        <Button variant="outline" asChild>
-          <Link to="/templates">Back to templates</Link>
-        </Button>
-      </div>
-    )
-  }
   // The builder copies the template once, so it must not start from an old cached one.
-  if (!query.data || !query.isFetchedAfterMount) {
-    return (
-      <p role="status" className="p-9 text-center text-muted-foreground">
-        Loading…
-      </p>
-    )
+  if (query.isError || !query.data || !query.isFetchedAfterMount) {
+    return <QueryState error={query.error} backTo="/templates" backLabel="Back to templates" />
   }
   return <TemplateBuilder key={id} template={query.data} />
 }

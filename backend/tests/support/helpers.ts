@@ -53,6 +53,12 @@ export function as({ token }: { token: string }) {
   return {
     get: (url: string) => request(app).get(url).set(auth),
     post: (url: string, body: object) => request(app).post(url).set(auth).send(body),
+    upload: (url: string, questionId: string, name: string, content: Buffer | string) =>
+      request(app)
+        .post(url)
+        .set(auth)
+        .field('questionId', questionId)
+        .attach('file', Buffer.from(content), name),
     put: (url: string, body: object) => request(app).put(url).set(auth).send(body),
     delete: (url: string) => request(app).delete(url).set(auth),
     patch: (url: string, body: object) => request(app).patch(url).set(auth).send(body),

@@ -43,6 +43,8 @@ After `npx shadcn add`, run `npm install` in the root folder, because shadcn's i
 | Manage users | Any company | Own company | No |
 | Create, edit and delete templates | Any company | Own company | No |
 | View templates | Any company | Own company | Own company |
+| Fill in checklists | Any company | Own company | Own company |
+| See reports, PDFs and uploaded files | Any company | Own company | Only their own |
 
 The API decides the company for every request (`backend/src/lib/scope.ts`). An Admin or User always gets their own company, whatever they send. Records in another company return 404.
 
@@ -62,8 +64,18 @@ Send the token from login as `Authorization: Bearer <token>`. It lasts 8 hours.
 | POST | `/api/templates` | Super Admin, Admin | Create |
 | PUT | `/api/templates/:id` | Super Admin, Admin | Replace the name, description and questions |
 | DELETE | `/api/templates/:id` | Super Admin, Admin | Hide it; past executions keep working |
+| GET | `/api/executions` | Signed in | List for reports, newest first |
+| GET | `/api/executions/filters` | Signed in | Checklists and people to filter by |
+| POST | `/api/executions` | Signed in | Start a draft from `templateId` |
+| GET | `/api/executions/:id` | Signed in | View with questions, answers and files |
+| PUT | `/api/executions/:id/draft` | Who started it | Save unfinished answers |
+| POST | `/api/executions/:id/submit` | Who started it | Check everything and submit |
+| POST | `/api/executions/:id/attachments` | Who started it | Upload a file for a question |
+| GET | `/api/executions/:id/pdf` | Signed in | Download the report |
+| GET | `/api/attachments/:id` | Signed in | Download a file |
+| DELETE | `/api/attachments/:id` | Who started it | Remove a file from a draft |
 
-Lists accept `page`, `pageSize`, `search`, `sortBy` and `sortOrder`. A Super Admin can add `companyId` to the user and template lists, and must send it when creating a user or template.
+Lists accept `page`, `pageSize`, `search`, `sortBy` and `sortOrder`. A Super Admin can add `companyId` to the user, template and execution lists, and must send it when creating a user or template.
 
 ### Template questions
 
@@ -89,6 +101,24 @@ Questions are asked in the order they are listed. When updating, send a question
 | `DATE` | `min`, `max` as `YYYY-MM-DD` (both optional) |
 | `IMAGE` | `allowedTypes`: `JPG`, `PNG`; `maxSizeMb` |
 | `FILE` | `allowedTypes`: `PDF`, `DOCX`, `XLSX`, `CSV`, `TXT`; `maxSizeMb` |
+
+### Executions
+
+Starting a checklist copies its name and questions, so later changes to the template do not affect it. A submitted checklist cannot be changed by anyone.
+
+Draft and submit both take every answer, by question id:
+
+```json
+{ "answers": { "<question id>": "CMP-014", "<another id>": ["Belt", "Filter"] } }
+```
+
+A draft may have missing answers and unmet limits. Submitting checks everything, and returns one error per question with its id as `field`.
+
+Image and File questions are answered by uploading instead: send `questionId` and `file` as form data. Each takes one file, and a new one replaces it. The API checks the type from the file's content, and allows 25 MB at most. Files are kept in `backend/uploads` (change it with `UPLOADS_DIR`) and can only be downloaded through the API.
+
+The execution list also accepts `templateId`, `status` (`DRAFT` or `SUBMITTED`), `executedById`, and `from` and `to` as ISO date-times, where `to` is not included. The execution date is when it was submitted, or started if it is still a draft.
+
+The PDF accepts `timeZone`, such as `Asia/Kolkata`, for its dates. Its font covers Latin, Greek and Cyrillic, but not Indian scripts.
 
 ## Database commands
 

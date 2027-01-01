@@ -72,3 +72,19 @@ export function showFormErrors<T extends FieldValues>(
   )
   if (known.length === 0) toast.error(message)
 }
+
+/** Downloads a file. Errors still arrive as JSON, which has to be read out of the blob. */
+export async function getBlob(url: string, params?: object): Promise<Blob> {
+  try {
+    const { data } = await api.get<Blob>(url, { params, responseType: 'blob' })
+    return data
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.data instanceof Blob) {
+      error.response.data = await error.response.data
+        .text()
+        .then(JSON.parse)
+        .catch(() => undefined)
+    }
+    throw error
+  }
+}

@@ -1,5 +1,4 @@
-import type { Question } from '@checklist/shared'
-import { formatPlainDate } from '@/lib/dates'
+import { formatPlainDate, type Question } from '@checklist/shared'
 
 /** The limits of a question in words, shown under its input. */
 export function describeRules({ type, config }: Question): string | undefined {

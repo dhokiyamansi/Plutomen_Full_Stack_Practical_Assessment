@@ -1,4 +1,6 @@
+import { MAX_UPLOAD_MB } from '@checklist/shared'
 import type { ErrorRequestHandler, RequestHandler } from 'express'
+import { MulterError } from 'multer'
 import { ZodError } from 'zod'
 import { Prisma } from '../generated/prisma/client.js'
 import { HttpError } from '../lib/http.js'
@@ -19,6 +21,11 @@ function toHttpError(error: unknown): HttpError {
   // Services check for duplicates first; this catches two requests racing each other.
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
     return new HttpError(409, 'This record already exists.')
+  }
+  if (error instanceof MulterError) {
+    return error.code === 'LIMIT_FILE_SIZE'
+      ? new HttpError(413, `The file must be ${MAX_UPLOAD_MB} MB or smaller.`)
+      : new HttpError(400, 'Send one file, in a form field named "file".')
   }
   // Errors from Express itself, such as malformed JSON or an oversized body.
   if (error instanceof Error && 'status' in error && 'expose' in error && error.expose === true) {

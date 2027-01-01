@@ -22,3 +22,11 @@ export const DOCUMENT_FILE_TYPES = ['PDF', 'DOCX', 'XLSX', 'CSV', 'TXT'] as cons
 
 /** Upper limit a template may set for one upload. */
 export const MAX_UPLOAD_MB = 25
+
+/** The file type a name suggests. Browsers often do not know the type of CSV and DOCX files. */
+export function fileTypeFromName(name: string): FileType | undefined {
+  const lower = name.toLowerCase()
+  return (Object.keys(FILE_TYPES) as FileType[]).find((type) =>
+    FILE_TYPES[type].extensions.some((extension) => lower.endsWith(extension)),
+  )
+}

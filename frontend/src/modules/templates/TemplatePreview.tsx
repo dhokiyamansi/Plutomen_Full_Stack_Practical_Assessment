@@ -1,6 +1,7 @@
 import { validateAnswer } from '@checklist/shared'
 import { useState } from 'react'
 import { QuestionField } from '@/components/questions/QuestionField'
+import { describeFile } from '@/lib/files'
 import { toPreviewQuestion, type TemplateDraft } from './draft'
 
 /** The checklist as the user will see it. Answers typed here are only for trying it out. */
@@ -45,9 +46,9 @@ export function TemplatePreview({ name, description, items }: TemplateDraft) {
             value={answers[key]}
             error={fileErrors[key]}
             onChange={(value) => set(value)}
-            onFile={({ name: fileName, size, type: mimeType }) => {
-              const error = validateAnswer(question, { mimeType, size }, 'draft')
-              set(error ? undefined : { name: fileName, size }, error ?? undefined)
+            onFile={(file) => {
+              const error = validateAnswer(question, describeFile(file), 'draft')
+              set(error ? undefined : { name: file.name, size: file.size }, error ?? undefined)
             }}
           />
         )

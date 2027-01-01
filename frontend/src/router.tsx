@@ -1,10 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from '@/layout/AppLayout'
-import { ComingSoonPage } from '@/layout/ComingSoonPage'
 import { sections } from '@/layout/navigation'
 import { HomeRedirect, RequireLogin, RequireRole } from '@/modules/auth/guards'
 import { LoginPage } from '@/modules/auth/LoginPage'
 import { CompaniesPage } from '@/modules/companies/CompaniesPage'
+import { ChecklistsPage } from '@/modules/executions/ChecklistsPage'
+import { ExecutionFormPage } from '@/modules/executions/ExecutionFormPage'
+import { ReportPage } from '@/modules/executions/ReportPage'
+import { ReportsPage } from '@/modules/executions/ReportsPage'
 import { EditTemplatePage, NewTemplatePage } from '@/modules/templates/TemplateBuilderPages'
 import { TemplatesPage } from '@/modules/templates/TemplatesPage'
 import { UsersPage } from '@/modules/users/UsersPage'
@@ -15,8 +18,10 @@ const pages = [
   { ...sections.templates, element: <TemplatesPage /> },
   { ...sections.templates, path: '/templates/new', element: <NewTemplatePage /> },
   { ...sections.templates, path: '/templates/:id', element: <EditTemplatePage /> },
-  { ...sections.checklists, element: <ComingSoonPage title="Checklists" /> },
-  { ...sections.reports, element: <ComingSoonPage title="Reports" /> },
+  { ...sections.checklists, element: <ChecklistsPage /> },
+  { ...sections.checklists, path: '/checklists/:id', element: <ExecutionFormPage /> },
+  { ...sections.reports, element: <ReportsPage /> },
+  { ...sections.reports, path: '/reports/:id', element: <ReportPage /> },
 ]
 
 export const router = createBrowserRouter([

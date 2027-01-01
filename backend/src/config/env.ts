@@ -11,6 +11,7 @@ const result = z
     DATABASE_URL: z.string().min(1),
     PORT: z.coerce.number().int().positive().default(4000),
     JWT_SECRET: z.string().min(32),
+    UPLOADS_DIR: z.string().min(1).default('uploads'),
   })
   .safeParse(process.env)
 
@@ -25,5 +26,5 @@ export const env = {
   port: result.data.PORT,
   jwtSecret: result.data.JWT_SECRET,
   /** Private folder: files are only ever served through a scope-checked route. */
-  uploadsDir: path.join(backendRoot, 'uploads'),
+  uploadsDir: path.resolve(backendRoot, result.data.UPLOADS_DIR),
 }

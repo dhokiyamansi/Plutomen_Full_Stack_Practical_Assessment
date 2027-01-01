@@ -1,4 +1,5 @@
 import { isUnanswered, type Question } from '@checklist/shared'
+import type { ReactNode } from 'react'
 import { FormField } from '@/components/FormField'
 import { OptionInput } from '@/components/OptionInput'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ import { describeRules } from './describeRules'
 export interface FileAnswer {
   name: string
   size: number
+  thumbnail?: ReactNode
 }
 
 interface Props {
@@ -23,6 +25,8 @@ interface Props {
   onChange: (value: unknown) => void
   /** Image and File questions hand over the chosen file instead of calling onChange. */
   onFile: (file: File) => void
+  /** While a file is being uploaded or removed. */
+  busy?: boolean
 }
 
 /** Up to this many options are all shown at once; more become a dropdown. */
@@ -36,7 +40,7 @@ const isGroup = (question: Question) =>
   (question.type === 'SINGLE_SELECT' && question.config.options.length <= MAX_VISIBLE_OPTIONS)
 
 /** The right input for each question type. Used by the builder's preview and the execution form. */
-export function QuestionField({ question, value, error, onChange, onFile }: Props) {
+export function QuestionField({ question, value, error, onChange, onFile, busy }: Props) {
   const group = isGroup(question)
   // A radio button cannot be unticked, so an optional answer needs another way out.
   const canClear =
@@ -57,7 +61,7 @@ export function QuestionField({ question, value, error, onChange, onFile }: Prop
     >
       {(control) => (
         <>
-          <Answer {...{ question, value, onChange, onFile, control }} />
+          <Answer {...{ question, value, onChange, onFile, busy, control }} />
           {canClear && (
             <Button
               variant="link"
@@ -78,7 +82,7 @@ interface AnswerProps extends Omit<Props, 'error'> {
   control: { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined }
 }
 
-function Answer({ question, value, onChange, onFile, control }: AnswerProps) {
+function Answer({ question, value, onChange, onFile, busy, control }: AnswerProps) {
   switch (question.type) {
     case 'TEXT': {
       const props = {
@@ -186,14 +190,22 @@ function Answer({ question, value, onChange, onFile, control }: AnswerProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-input bg-background p-3 text-sm">
           {file ? (
             <>
+              {file.thumbnail}
               <span className="wrap-anywhere">
                 <b>{file.name}</b>{' '}
                 <span className="text-muted-foreground">{formatSize(file.size)}</span>
               </span>
-              <Button variant="destructive" size="sm" onClick={() => onChange(undefined)}>
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={busy}
+                onClick={() => onChange(undefined)}
+              >
                 Remove
               </Button>
             </>
+          ) : busy ? (
+            <span role="status">Uploading…</span>
           ) : (
             <input
               {...control}
