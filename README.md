@@ -1,6 +1,6 @@
 # Checklist Management
 
-Companies create their own inspection checklists, fill them in and get reports. The full plan is in [PLAN.md](PLAN.md).
+Companies create their own inspection checklists, fill them in and get reports.
 
 ## Setup
 
@@ -24,7 +24,6 @@ PostgreSQL 16 runs in Docker on `localhost:5433` (user, password and database ar
 | `frontend/` | React app |
 | `backend/` | Express API, database schema, migrations and demo data |
 | `shared/` | Question types, their rules and the answer validator, used by both sides |
-| `design/` | Clickable prototype |
 
 These are npm workspaces, so run `npm install` once in the root folder. To add a package to one of them: `npm install <package> -w backend`.
 

@@ -30,7 +30,7 @@ dist-ssr
 .aws/
 
 # Local AI tool config
-.claude/settings.local.json
+.claude/
 .agents/
 .codex/
 
@@ -41,3 +41,8 @@ coverage
 # Backend: generated Prisma client and private uploads
 backend/src/generated/
 backend/uploads/
+
+# Planning and reference files, kept on this machine only
+/design/
+/PLAN.md
+/Plutomen_Full_Stack_Practical_Assessment.pdf

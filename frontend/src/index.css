@@ -46,7 +46,7 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* The palette from PLAN.md. To change the look, change it here. */
+/* The app palette. To change the look, change it here. */
 :root {
     --background: #ffffff;
     --foreground: #172033;
