@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
 import { ZodError } from 'zod'
+import { Prisma } from '../generated/prisma/client.js'
 import { HttpError } from '../lib/http.js'
 
 export const notFound: RequestHandler = (req) => {
@@ -14,6 +15,10 @@ function toHttpError(error: unknown): HttpError {
       'Check the marked fields.',
       error.issues.map(({ path, message }) => ({ field: path.join('.'), message })),
     )
+  }
+  // Services check for duplicates first; this catches two requests racing each other.
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+    return new HttpError(409, 'This record already exists.')
   }
   // Errors from Express itself, such as malformed JSON or an oversized body.
   if (error instanceof Error && 'status' in error && 'expose' in error && error.expose === true) {

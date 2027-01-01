@@ -31,6 +31,33 @@ These are npm workspaces, so run `npm install` once in the root folder. To add a
 
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` from the root folder.
 
+The backend tests need PostgreSQL running. They create and use their own `checklist_test` database, so your data is never touched.
+
+After `npx shadcn add`, run `npm install` in the root folder, because shadcn's installer can remove the other workspaces' packages.
+
+## Roles
+
+| | Super Admin | Admin | User |
+|---|---|---|---|
+| Register and list companies | Yes | No | No |
+| Manage users | Any company | Own company | No |
+
+The API decides the company for every request (`backend/src/lib/scope.ts`). An Admin or User always gets their own company, whatever they send. Records in another company return 404.
+
+## API
+
+Send the token from login as `Authorization: Bearer <token>`. It lasts 8 hours.
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/login` | Everyone | Sign in |
+| GET | `/api/auth/me` | Signed in | Current user |
+| GET, POST | `/api/companies` | Super Admin | List, register with first Admin |
+| GET, POST | `/api/users` | Super Admin, Admin | List, add |
+| PATCH | `/api/users/:id` | Super Admin, Admin | Edit, activate or deactivate |
+
+Lists accept `page`, `pageSize`, `search`, `sortBy` and `sortOrder`. A Super Admin can add `companyId` to the user list.
+
 ## Database commands
 
 | Command | What it does |

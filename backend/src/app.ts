@@ -1,7 +1,10 @@
 import express from 'express'
 import helmet from 'helmet'
 import { errorHandler, notFound } from './middleware/errors.js'
+import { authRoutes } from './modules/auth/auth.routes.js'
+import { companyRoutes } from './modules/companies/companies.routes.js'
 import { healthRoutes } from './modules/health/health.routes.js'
+import { userRoutes } from './modules/users/users.routes.js'
 
 /** Kept apart from server.ts so tests can use the app without opening a port. */
 export function createApp() {
@@ -10,6 +13,9 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }))
 
   app.use('/api/health', healthRoutes)
+  app.use('/api/auth', authRoutes)
+  app.use('/api/companies', companyRoutes)
+  app.use('/api/users', userRoutes)
 
   app.use(notFound)
   app.use(errorHandler)

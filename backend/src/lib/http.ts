@@ -1,3 +1,4 @@
+import type { PageMeta } from '@checklist/shared'
 import type { Response } from 'express'
 
 /** Field name or question id, and what is wrong with it. */
@@ -16,12 +17,6 @@ export class HttpError extends Error {
     this.status = status
     this.errors = errors
   }
-}
-
-export interface PageMeta {
-  page: number
-  pageSize: number
-  total: number
 }
 
 export function sendSuccess(
